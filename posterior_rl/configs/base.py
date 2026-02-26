@@ -60,11 +60,11 @@ class TrainingConfig:
     grad_clip: float = 1.0
     beta_kl: float = 0.01
     kl_warmup_steps: int = 500
-    adaptive_kl: bool = False
-    adaptive_kl_target: float = 0.1
-    adaptive_kl_lr: float = 0.05
+    adaptive_kl: bool = True
+    adaptive_kl_target: float = 0.995
+    adaptive_kl_lr: float = 1.0
     adaptive_kl_min: float = 1e-5
-    adaptive_kl_max: float = 10.0
+    adaptive_kl_max: float = 1.0
     log_interval: int = 50
     eval_interval: int = 200
     save_interval: int = 500
@@ -161,6 +161,16 @@ class ExperimentConfig:
             raise ValueError("value.warmup must be >= 0")
         if self.training.beta_kl < 0.0:
             raise ValueError("training.beta_kl must be >= 0")
+        if not (0.0 < self.training.adaptive_kl_target <= 1.0):
+            raise ValueError("training.adaptive_kl_target must be in (0, 1]")
+        if self.training.adaptive_kl_lr <= 0:
+            raise ValueError("training.adaptive_kl_lr must be > 0")
+        if self.training.adaptive_kl_min <= 0:
+            raise ValueError("training.adaptive_kl_min must be > 0")
+        if self.training.adaptive_kl_max <= 0:
+            raise ValueError("training.adaptive_kl_max must be > 0")
+        if self.training.adaptive_kl_min > self.training.adaptive_kl_max:
+            raise ValueError("training.adaptive_kl_min must be <= training.adaptive_kl_max")
         if self.wandb.mode not in {"online", "offline", "disabled"}:
             raise ValueError("wandb.mode must be one of {'online','offline','disabled'}")
 

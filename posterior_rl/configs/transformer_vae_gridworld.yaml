@@ -42,7 +42,11 @@ training:
   grad_clip: 1.0
   beta_kl: 0.01
   kl_warmup_steps: 500
-  adaptive_kl: false
+  adaptive_kl: true
+  adaptive_kl_target: 0.995
+  adaptive_kl_lr: 1.0
+  adaptive_kl_min: 1.0e-05
+  adaptive_kl_max: 1.0
   log_interval: 50
   eval_interval: 200
   save_interval: 500

@@ -92,7 +92,12 @@ class VAETrainer:
         self.optimizer.step()
 
         if self.kl_controller is not None:
-            self.kl_controller.update(float(loss.kl_loss.detach().item()))
+            # Increase beta once reconstruction quality saturates (high accuracy).
+            recon_acc = 0.5 * (float(loss.obs_acc.detach().item()) + float(loss.action_acc.detach().item()))
+            # We use a one-sided schedule to avoid early collapse of beta to its minimum.
+            # Once reconstruction reaches the target threshold, beta increases toward max.
+            if recon_acc >= self.config.training.adaptive_kl_target:
+                self.kl_controller.update(recon_acc)
 
         self.state.step += 1
 
@@ -109,6 +114,7 @@ class VAETrainer:
             "reward_loss": float(loss.reward_loss.detach().item()),
             "obs_acc": float(loss.obs_acc.detach().item()),
             "action_acc": float(loss.action_acc.detach().item()),
+            "recon_acc": float(0.5 * (loss.obs_acc.detach().item() + loss.action_acc.detach().item())),
             "grad_norm": float(grad_norm.detach().item()) if isinstance(grad_norm, torch.Tensor) else float(grad_norm),
             "posterior_loc_abs": float(outputs["posterior_mu"].abs().mean().detach().item()),
             "posterior_scale": float(posterior_scale.detach().item()),
@@ -160,8 +166,12 @@ class VAETrainer:
                 break
 
         if count == 0:
-            return {k: 0.0 for k in totals}
-        return {k: v / float(count) for k, v in totals.items()}
+            empty = {k: 0.0 for k in totals}
+            empty["recon_acc"] = 0.0
+            return empty
+        averaged = {k: v / float(count) for k, v in totals.items()}
+        averaged["recon_acc"] = 0.5 * (averaged["obs_acc"] + averaged["action_acc"])
+        return averaged
 
     def save(self, filename: str, *, metrics: dict[str, float]) -> Path:
         payload = {
@@ -209,6 +219,7 @@ class VAETrainer:
             "step": float(self.state.step),
             "best_metric": float(self.state.best_metric),
             "final_loss": float(last_metrics.get("loss", 0.0)),
+            "final_beta_kl": float(last_metrics.get("beta_kl", self._beta_kl())),
             "elapsed_sec": float(elapsed),
             "final_checkpoint": str(final_path),
         }
