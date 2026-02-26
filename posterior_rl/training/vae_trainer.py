@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader
 
 from posterior_rl.configs import ExperimentConfig
 from posterior_rl.models import TransformerVAE, compute_vae_loss
+from posterior_rl.optim import VAdam
 from posterior_rl.tracking import WandbLogger
 from posterior_rl.training.checkpointing import save_checkpoint
 from posterior_rl.training.schedules import AdaptiveKLController, LinearKLSchedule
@@ -29,10 +30,13 @@ class VAETrainer:
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.logger = logger
 
-        self.optimizer = torch.optim.AdamW(
+        self.optimizer = VAdam(
             self.model.parameters(),
             lr=config.training.lr,
+            betas=(config.training.beta1, config.training.beta2),
+            eps=config.training.eps,
             weight_decay=config.training.weight_decay,
+            warmup=config.training.warmup,
         )
         self.schedule = LinearKLSchedule(config.training.beta_kl, config.training.kl_warmup_steps)
         self.kl_controller = None

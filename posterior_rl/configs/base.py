@@ -52,7 +52,11 @@ class TrainingConfig:
     device: str = "auto"
     max_steps: int = 2000
     lr: float = 3e-4
+    beta1: float = 0.99
+    beta2: float = 0.99
+    eps: float = 1e-8
     weight_decay: float = 0.0
+    warmup: int = 0
     grad_clip: float = 1.0
     beta_kl: float = 0.01
     kl_warmup_steps: int = 500
@@ -71,6 +75,11 @@ class TrainingConfig:
 class ValueConfig:
     max_steps: int = 1500
     lr: float = 3e-4
+    beta1: float = 0.99
+    beta2: float = 0.99
+    eps: float = 1e-8
+    weight_decay: float = 0.0
+    warmup: int = 0
     grad_clip: float = 1.0
     stochastic_latent: bool = False
     finetune_trunk: bool = False
@@ -128,8 +137,28 @@ class ExperimentConfig:
             raise ValueError("model.d_model and model.latent_dim must be > 0")
         if self.training.max_steps <= 0:
             raise ValueError("training.max_steps must be > 0")
+        if self.training.lr <= 0:
+            raise ValueError("training.lr must be > 0")
+        if not (0 < self.training.beta1 < 1):
+            raise ValueError("training.beta1 must be in (0, 1)")
+        if not (0 < self.training.beta2 < 1):
+            raise ValueError("training.beta2 must be in (0, 1)")
+        if self.training.eps <= 0:
+            raise ValueError("training.eps must be > 0")
+        if self.training.warmup < 0:
+            raise ValueError("training.warmup must be >= 0")
         if self.value.max_steps <= 0:
             raise ValueError("value.max_steps must be > 0")
+        if self.value.lr <= 0:
+            raise ValueError("value.lr must be > 0")
+        if not (0 < self.value.beta1 < 1):
+            raise ValueError("value.beta1 must be in (0, 1)")
+        if not (0 < self.value.beta2 < 1):
+            raise ValueError("value.beta2 must be in (0, 1)")
+        if self.value.eps <= 0:
+            raise ValueError("value.eps must be > 0")
+        if self.value.warmup < 0:
+            raise ValueError("value.warmup must be >= 0")
         if self.training.beta_kl < 0.0:
             raise ValueError("training.beta_kl must be >= 0")
         if self.wandb.mode not in {"online", "offline", "disabled"}:

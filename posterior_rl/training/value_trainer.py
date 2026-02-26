@@ -10,6 +10,7 @@ from torch.utils.data import DataLoader
 
 from posterior_rl.configs import ExperimentConfig
 from posterior_rl.models import TransformerVAE, ValueDecoder
+from posterior_rl.optim import VAdam
 from posterior_rl.tracking import WandbLogger
 from posterior_rl.training.checkpointing import save_checkpoint
 
@@ -48,7 +49,14 @@ class ValueTrainer:
         self.vae.train(False)
 
         optim_params = [p for p in self.value_model.parameters() if p.requires_grad]
-        self.optimizer = torch.optim.AdamW(optim_params, lr=config.value.lr)
+        self.optimizer = VAdam(
+            optim_params,
+            lr=config.value.lr,
+            betas=(config.value.beta1, config.value.beta2),
+            eps=config.value.eps,
+            weight_decay=config.value.weight_decay,
+            warmup=config.value.warmup,
+        )
 
         self.state = ValueTrainerState()
 

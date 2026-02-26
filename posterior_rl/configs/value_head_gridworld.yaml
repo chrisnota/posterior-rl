@@ -31,11 +31,21 @@ training:
   device: auto
   max_steps: 1
   lr: 0.0003
+  beta1: 0.99
+  beta2: 0.99
+  eps: 1.0e-08
+  weight_decay: 0.0
+  warmup: 0
   beta_kl: 0.01
 
 value:
   max_steps: 1500
   lr: 0.0003
+  beta1: 0.99
+  beta2: 0.99
+  eps: 1.0e-08
+  weight_decay: 0.0
+  warmup: 0
   grad_clip: 1.0
   stochastic_latent: false
   finetune_trunk: false
