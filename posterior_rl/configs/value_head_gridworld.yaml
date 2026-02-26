@@ -1,0 +1,56 @@
+env:
+  variant_mode: paper4
+  horizon: 30
+  timeout_penalty: -10.0
+
+data:
+  batch_size: 64
+  num_workers: 0
+  max_seq_len: 30
+  random_policy_epsilon: 1.0
+
+model:
+  n_obs: 25
+  n_actions: 4
+  d_model: 128
+  d_obs: 32
+  d_act: 16
+  d_rew: 8
+  latent_dim: 16
+  nhead: 4
+  encoder_layers: 3
+  decoder_layers: 3
+  ff_dim: 256
+  dropout: 0.1
+  log_std_min: -6.0
+  log_std_max: 2.0
+  rew_loss: huber
+
+training:
+  seed: 0
+  device: auto
+  max_steps: 1
+  lr: 0.0003
+  beta_kl: 0.01
+
+value:
+  max_steps: 1500
+  lr: 0.0003
+  grad_clip: 1.0
+  stochastic_latent: false
+  finetune_trunk: false
+  loss: huber
+  log_interval: 50
+  eval_interval: 200
+  save_interval: 500
+  eval_batches: 8
+
+wandb:
+  enabled: true
+  mode: online
+  project: posterior-rl
+
+checkpoint:
+  output_dir: runs
+  experiment_name: value_head_gridworld
+  save_best: true

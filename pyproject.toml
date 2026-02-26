@@ -17,6 +17,9 @@ classifiers = [
 ]
 dependencies = [
     "numpy",
+    "pyyaml",
+    "torch",
+    "wandb",
 ]
 
 [project.optional-dependencies]

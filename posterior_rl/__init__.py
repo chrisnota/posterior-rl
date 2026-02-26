@@ -1,4 +1,4 @@
-"""Posterior RL: tooling for posterior value-function based reinforcement learning."""
+"""Posterior RL: transformer-based posterior value-function research stack."""
 
 from posterior_rl.version import __version__
 

@@ -16,6 +16,12 @@ This repo is for posterior value function research and implementation with moder
 - `make test` runs the full pytest suite.
 - `make test-unit` / `make test-integration` / `make test-fast` run targeted test slices.
 - `make test-cov` emits terminal + XML coverage reports.
+- Stage-1 training (VAE):
+  - `python -m posterior_rl.scripts.train_vae --config posterior_rl/configs/transformer_vae_gridworld.yaml`
+- Stage-2 training (value head):
+  - `python -m posterior_rl.scripts.train_value --config posterior_rl/configs/value_head_gridworld.yaml --vae-checkpoint <path>`
+- Variance evaluation:
+  - `python -m posterior_rl.scripts.eval_variance --config posterior_rl/configs/value_head_gridworld.yaml --vae-checkpoint <path> --value-checkpoint <path>`
 
 # Agent Rules
 
@@ -23,3 +29,4 @@ This repo is for posterior value function research and implementation with moder
 - Do not run `make install` without an active conda environment.
 - Prefer make targets over ad hoc commands so workflow stays standardized.
 - Keep dependencies lightweight unless maintainers request otherwise.
+- Use `--wandb-mode disabled` for local smoke tests unless explicitly running tracked experiments.
