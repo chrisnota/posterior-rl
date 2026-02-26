@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from numbers import Number
 from pathlib import Path
 from typing import Any
 
@@ -52,10 +53,21 @@ class WandbLogger:
         if self.active:
             self._run.config.update(config, allow_val_change=True)
 
-    def log_metrics(self, metrics: dict[str, float], *, step: int, prefix: str) -> None:
+    def log_metrics(self, metrics: dict[str, Any], *, step: int, prefix: str) -> None:
         if not self.active:
             return
-        payload = {f"{prefix}/{k}": float(v) for k, v in metrics.items()}
+        payload = {}
+        for key, value in metrics.items():
+            if isinstance(value, (str, bool)):
+                coerced = value
+            elif isinstance(value, Number):
+                coerced = float(value)
+            else:
+                try:
+                    coerced = float(value)
+                except (TypeError, ValueError):
+                    coerced = str(value)
+            payload[f"{prefix}/{key}"] = coerced
         self._run.log(payload, step=int(step))
 
     def log_artifact_file(self, *, name: str, path: str) -> None:
