@@ -30,4 +30,4 @@ This repo is for posterior value function research and implementation with moder
 - Prefer make targets over ad hoc commands so workflow stays standardized.
 - Keep dependencies lightweight unless maintainers request otherwise.
 - Use `--wandb-mode disabled` for local smoke tests unless explicitly running tracked experiments.
-- Always commit your changes when you are done with a requested implementation task.
+- Always commit and push your changes when you are done with a requested implementation task.
