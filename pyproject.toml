@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "posterior-rl"
+version = "0.1.0"
+authors = [
+    {name = "Chris Nota"},
+]
+description = "Posterior value function research and transformer-era reinforcement learning tooling."
+readme = "README.md"
+requires-python = ">=3.10, <3.13"
+keywords = ["reinforcement learning", "policy gradient", "transformers"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "black~=25.1",
+    "isort~=6.0",
+    "flake8~=7.1",
+    "flake8-pyproject~=1.2",
+]
+
+[tool.black]
+line-length = 120
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.flake8]
+max-line-length = 120
+ignore = ["E203", "W503"]
+exclude = ["build/", "dist/", ".git", "__pycache__", ".venv/", ".conda/"]
+
+[tool.setuptools.packages.find]
+include = ["posterior_rl*"]
+exclude = ["tests", "tests.*"]
