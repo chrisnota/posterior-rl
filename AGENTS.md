@@ -21,7 +21,12 @@ This repo is for posterior value function research and implementation with moder
 - Stage-2 training (value head):
   - `python -m posterior_rl.scripts.train_value --config posterior_rl/configs/value_head_gridworld.yaml --vae-checkpoint <path>`
 - Variance evaluation:
-  - `python -m posterior_rl.scripts.eval_variance --config posterior_rl/configs/value_head_gridworld.yaml --vae-checkpoint <path> --value-checkpoint <path>`
+  - `python -m posterior_rl.scripts.eval_variance --config posterior_rl/configs/value_head_gridworld.yaml --vae-checkpoint <path> --value-checkpoint <path> --episodes 1024`
+- Oracle-tuned training overrides (current best from sweep):
+  - Stage-1: `--override training.max_steps=5000 --override training.adaptive_kl_target=0.99`
+  - Stage-2: `--override value.max_steps=3000`
+- Oracle selection metrics (from eval output):
+  - prioritize lower `oracle_mse_post`, then higher `oracle_r2_post` and `oracle_gap_closed_post_vs_obs`
 
 # Agent Rules
 

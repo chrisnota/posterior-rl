@@ -75,8 +75,16 @@ def main() -> None:
     batch = build_batch_from_episodes(episodes, max_seq_len=cfg.data.max_seq_len)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    result = evaluate_baseline_variance(vae=vae, value_model=value_model, batch=batch, device=device)
-    print(json.dumps(result.to_dict(), indent=2))
+    result = evaluate_baseline_variance(vae=vae, value_model=value_model, batch=batch, device=device, env=env)
+    metrics = result.to_dict()
+    print(json.dumps(metrics, indent=2))
+    print(
+        "oracle_eval_summary: "
+        f"oracle_mse_post={metrics['oracle_mse_post']:.6f}, "
+        f"oracle_r2_post={metrics['oracle_r2_post']:.6f}, "
+        f"oracle_mse_reduction_post_vs_obs={metrics['oracle_mse_reduction_post_vs_obs']:.6f}, "
+        f"oracle_gap_closed_post_vs_obs={metrics['oracle_gap_closed_post_vs_obs']:.6f}"
+    )
 
 
 if __name__ == "__main__":
